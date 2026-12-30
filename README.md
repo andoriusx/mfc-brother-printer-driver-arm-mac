@@ -1,4 +1,6 @@
-# mfc9970-native
+# mfc-brother-printer-driver-arm-mac
+
+**Brother printing & scanning for Apple Silicon Macs – native, with AirPrint.**
 
 Scan and print with a **Brother MFC-9970CDW** on a current Mac – natively, without Brother's
 legacy x86 drivers (which only run under Rosetta 2).
@@ -68,7 +70,8 @@ this project.
 ## Installation
 
 ```sh
-git clone <this repository> mfc9970-native && cd mfc9970-native
+git clone https://github.com/andoriusx/mfc-brother-printer-driver-arm-mac.git
+cd mfc-brother-printer-driver-arm-mac
 
 # Scanning: builds the bridge, installs "MFC Scan Bridge.app" to ~/Applications
 # and a LaunchAgent (starts at login)
