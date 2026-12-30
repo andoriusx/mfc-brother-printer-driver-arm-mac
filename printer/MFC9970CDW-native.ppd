@@ -1,10 +1,10 @@
 *PPD-Adobe: "4.3"
-*% Brother MFC-9970CDW - reine PostScript-Beschreibung (BR-Script 3) ohne Brother-Filter.
-*% Community-PPD, nicht von Brother. Lizenz: MIT (siehe LICENSE).
-*% Druckdaten: PDF -> PostScript über die macOS-eigenen Filter (cgpdftops/pstops, nativ ARM).
+*% Brother MFC-9970CDW - plain PostScript description (BR-Script 3) without Brother filters.
+*% Community PPD, not made by Brother. License: MIT (see LICENSE).
+*% Print data: PDF -> PostScript via the macOS built-in filters (cgpdftops/pstops, native ARM).
 *FormatVersion: "4.3"
 *FileVersion: "1.0"
-*LanguageVersion: German
+*LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "M9970NAT.PPD"
 *Manufacturer: "Brother"
@@ -24,8 +24,8 @@
 *cupsSNMPSupplies: True
 *1284DeviceID: "MFG:Brother;CMD:PJL,PCL,PCLXL,POSTSCRIPT;MDL:MFC-9970CDW;CLS:PRINTER;"
 
-*% ==== Papierformat =====================================================
-*OpenUI *PageSize/Papierformat: PickOne
+*% ==== Paper size =======================================================
+*OpenUI *PageSize/Paper Size: PickOne
 *OrderDependency: 10 AnySetup *PageSize
 *DefaultPageSize: A4
 *PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
@@ -63,32 +63,32 @@
 *PaperDimension Legal/Legal: "612 1008"
 *PaperDimension Executive/Executive: "522 756"
 
-*% ==== Beidseitig ========================================================
-*OpenUI *Duplex/Beidseitig: PickOne
+*% ==== Two-sided ==========================================================
+*OpenUI *Duplex/Two-Sided: PickOne
 *OrderDependency: 25 AnySetup *Duplex
 *DefaultDuplex: None
-*Duplex None/Aus: "<</Duplex false /Tumble false>>setpagedevice"
-*Duplex DuplexNoTumble/Lange Kante: "<</Duplex true /Tumble false>>setpagedevice"
-*Duplex DuplexTumble/Kurze Kante: "<</Duplex true /Tumble true>>setpagedevice"
+*Duplex None/Off: "<</Duplex false /Tumble false>>setpagedevice"
+*Duplex DuplexNoTumble/Long Edge: "<</Duplex true /Tumble false>>setpagedevice"
+*Duplex DuplexTumble/Short Edge: "<</Duplex true /Tumble true>>setpagedevice"
 *CloseUI: *Duplex
 
-*% ==== Farbe / Schwarzweiß ==============================================
-*OpenUI *ColorModel/Farbmodus: PickOne
+*% ==== Color / grayscale ===============================================
+*OpenUI *ColorModel/Color Mode: PickOne
 *OrderDependency: 15 AnySetup *ColorModel
 *DefaultColorModel: RGB
-*ColorModel RGB/Farbe: "<</ProcessColorModel /DeviceCMYK>> setpagedevice"
-*ColorModel Gray/Schwarzweiß: "<</ProcessColorModel /DeviceGray>> setpagedevice"
+*ColorModel RGB/Color: "<</ProcessColorModel /DeviceCMYK>> setpagedevice"
+*ColorModel Gray/Grayscale: "<</ProcessColorModel /DeviceGray>> setpagedevice"
 *CloseUI: *ColorModel
 
-*% ==== Farbumrechnung ===================================================
-*% macOS (cgpdftops) beschreibt alle Farben als CIEBasedA/ABC. Der Drucker rechnet diese
-*% kalibrierten Farben selbst um und mischt Schwarz dann aus Cyan/Magenta/Gelb (blaustichig,
-*% verwaschen). "Device" lenkt sie vor dem Apple-Vorspann auf DeviceGray/DeviceRGB um:
-*% Grau und Schwarz kommen rein aus dem Schwarz-Toner, Farben kräftig wie beim Brother-Treiber.
-*OpenUI *BRColorSpace/Farbumrechnung: PickOne
+*% ==== Color conversion =================================================
+*% macOS (cgpdftops) describes all colors as CIEBasedA/ABC. The printer converts these
+*% calibrated colors itself and then mixes black from cyan/magenta/yellow (bluish, washed out).
+*% "Device" redirects them to DeviceGray/DeviceRGB before Apple's prolog: grey and black come
+*% from the black toner only, colors are as vivid as with Brother's driver.
+*OpenUI *BRColorSpace/Color Conversion: PickOne
 *OrderDependency: 5 Prolog *BRColorSpace
 *DefaultBRColorSpace: Device
-*BRColorSpace Device/Drucker (kräftiges Schwarz): "
+*BRColorSpace Device/Printer (true black): "
 userdict /brDevCS {
   dup type /arraytype eq {
     dup 0 get
@@ -102,25 +102,25 @@ userdict /brDevCS {
 } bind put
 userdict /setcolorspace { brDevCS //systemdict /setcolorspace get exec } bind put"
 *End
-*BRColorSpace Calibrated/macOS-Farbverwaltung: ""
+*BRColorSpace Calibrated/macOS color management: ""
 *CloseUI: *BRColorSpace
 
-*% ==== Papierzufuhr ======================================================
-*OpenUI *InputSlot/Papierzufuhr: PickOne
+*% ==== Paper source ======================================================
+*OpenUI *InputSlot/Paper Source: PickOne
 *OrderDependency: 12 AnySetup *InputSlot
 *DefaultInputSlot: Auto
-*InputSlot Auto/Automatisch: "<</ManualFeed false>> setpagedevice"
-*InputSlot Manual/Manueller Einzug: "<</ManualFeed true>> setpagedevice"
+*InputSlot Auto/Automatic: "<</ManualFeed false>> setpagedevice"
+*InputSlot Manual/Manual Feed: "<</ManualFeed true>> setpagedevice"
 *CloseUI: *InputSlot
 
-*% ==== Auflösung =========================================================
-*OpenUI *Resolution/Auflösung: PickOne
+*% ==== Resolution ==========================================================
+*OpenUI *Resolution/Resolution: PickOne
 *OrderDependency: 14 AnySetup *Resolution
 *DefaultResolution: 600dpi
 *Resolution 600dpi/600 dpi: "<</HWResolution [600 600]>> setpagedevice"
 *CloseUI: *Resolution
 
-*% ==== Schriften (Grundausstattung PostScript 3) =========================
+*% ==== Fonts (PostScript 3 base set) =====================================
 *DefaultFont: Courier
 *Font Courier: Standard "(002.004S)" Standard ROM
 *Font Courier-Bold: Standard "(002.004S)" Standard ROM
@@ -135,4 +135,4 @@ userdict /setcolorspace { brDevCS //systemdict /setcolorspace get exec } bind pu
 *Font Times-Italic: Standard "(001.007S)" Standard ROM
 *Font Times-BoldItalic: Standard "(001.009S)" Standard ROM
 *Font Symbol: Special "(001.007S)" Special ROM
-*% Ende
+*% End

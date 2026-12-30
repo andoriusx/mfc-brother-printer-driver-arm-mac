@@ -3,6 +3,27 @@
 Scan and print with a **Brother MFC-9970CDW** on a current Mac – natively, without Brother's
 legacy x86 drivers (which only run under Rosetta 2).
 
+> I like my Brother printer, but macOS 28 will no longer support the official driver. Sadly, the
+> printer couldn't do AirPrint either. Since it still delivers great prints and I don't want to buy
+> a new one just because support ran out, I developed a new driver that runs natively on ARM and
+> supports AirPrint. Claude took care of the programming part :)
+
+## Why use it
+
+- **ARM-native.** Everything runs natively on Apple Silicon: a small Swift app for scanning and
+  macOS's own print filters for printing. No Rosetta 2, no Brother x86 drivers – it keeps working
+  after Rosetta is gone.
+- **AirPrint for a printer that never had it.** Your Mac shares the printer so iPhone and iPad can
+  print to it, and it shows up as an AirScan scanner in Image Capture and Preview – no driver to
+  install on other Macs.
+- **Made for a whole model family.** It speaks Brother's standard network scan protocol and the
+  printer's built-in PostScript (BR-Script 3), which many Brother devices of the same generation
+  share (see [Compatibility](#compatibility)).
+- **Better prints than before.** True black from the black toner instead of the bluish CMY mix
+  macOS produces by default.
+- **No more unstoppable print jobs.** Optional print buffer and print guard let you cancel accidental
+  or duplicate jobs, even while printing.
+
 | Part | What it does |
 |---|---|
 | **Scan bridge** (`brscand`) | Speaks Brother's network scan protocol (TCP 54921) and offers the device as an **eSCL / AirScan** scanner via Bonjour. Image Capture, Preview and every eSCL client can scan from the flatbed and the duplex document feeder. |
@@ -14,8 +35,25 @@ legacy x86 drivers (which only run under Rosetta 2).
 | **Print buffer** | Optional: new jobs wait a few seconds before printing, so accidental ones can still be deleted; likely duplicates are held and you are asked. |
 | **Print guard** | Optional: feeds the printer a few pages at a time, so jobs stay visible in the queue until they are printed and can be cancelled mid-job. |
 
-Tested on macOS 27 (Apple Silicon) with an MFC-9970CDW. Other Brother models that use the same
-scan protocol may work with small changes – reports welcome.
+## Compatibility
+
+Tested on macOS 27 (Apple Silicon) with an **MFC-9970CDW**. The models below share its print engine
+and generation and are expected to work, possibly with small changes (some options, such as two-sided
+printing or the feeder status, may differ). **Not tested yet – reports welcome** (open an issue with
+your model and what worked).
+
+| Model | Printing (PPD) | Scanning (bridge) | Status |
+|---|---|---|---|
+| MFC-9970CDW | ✓ | ✓ incl. duplex feeder | tested |
+| MFC-9560CDW, MFC-9460CDN, MFC-9465CDN | likely | likely | untested |
+| DCP-9270CDN, DCP-9055CDN | likely | likely | untested |
+| HL-4570CDW(T), HL-4150CDN | likely | – (no scanner) | untested |
+| Other Brother lasers with BR-Script 3 | possible | – | untested |
+| Other Brother network scanners (≈ 2006–2015) | – | possible, may need changes | untested |
+
+Not supported: models without PostScript (GDI/PCL only, e.g. HL-3040CN, DCP-9010CN, MFC-9120CN).
+Newer Brother devices (≈ 2016 and later) often support AirPrint and AirScan themselves and don't need
+this project.
 
 > **Not affiliated with Brother or Apple.** "Brother" and "MFC" are trademarks of Brother Industries,
 > Ltd.; "AirPrint", "AirScan" and "macOS" are trademarks of Apple Inc. They are used here only to
@@ -79,10 +117,10 @@ defaults write local.brscand pollInterval -float 5              # feeder polling
 
 Log: `~/Library/Logs/brscand.log`
 
-**Printer option "Farbumrechnung" (`BRColorSpace`):** macOS sends calibrated colours (CIEBased),
-which the printer renders as a bluish CMY mix instead of true black. The default `Device` maps them
-to device colours (black and grey from the black toner only); `Calibrated` restores the macOS
-behaviour.
+**Printer option "Color Conversion" (`BRColorSpace`):** macOS sends calibrated colours (CIEBased),
+which the printer renders as a bluish CMY mix instead of true black. The default "Printer (true black)" (`Device`) maps them
+to device colours (black and grey from the black toner only); "macOS color management" (`Calibrated`)
+restores the macOS behaviour.
 
 ## Cancelling print jobs
 

@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- **Printer options in English** ("Color Conversion", "Two-Sided", …); option keywords unchanged.
 - **Print guard** (`printer/install-printguard.sh`): jobs stay in the queue until printed and can be
   cancelled mid-job; pages are sent in portions based on the printer's SNMP page counter.
 - **Print buffer** (`printer/install-printbuffer.sh`): new jobs wait before printing; likely duplicates
