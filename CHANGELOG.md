@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+- **Project renamed** to `mfc-brother-printer-driver-arm-mac` (was `mfc9970-native`; the old GitHub
+  address redirects).
+- **README:** introduction, key features ("Why use it") and a compatibility table for related
+  Brother models (only the MFC-9970CDW is tested so far).
 - **Printer options in English** ("Color Conversion", "Two-Sided", …); option keywords unchanged.
 - **Print guard** (`printer/install-printguard.sh`): jobs stay in the queue until printed and can be
   cancelled mid-job; pages are sent in portions based on the printer's SNMP page counter.
