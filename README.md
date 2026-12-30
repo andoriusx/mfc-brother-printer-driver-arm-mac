@@ -11,6 +11,8 @@ legacy x86 drivers (which only run under Rosetta 2).
 | **CLI** (`brscan`) | Scans straight to PDF / JPEG / PNG / TIFF from the terminal. |
 | **Printer** (`printer/`) | A PostScript PPD for the device's built-in BR-Script 3 interpreter; printing uses macOS's own filters only. Duplex, colour/greyscale, A4/Letter … |
 | **iPhone / iPad** | Optional: share the queue so iOS devices can print through the Mac. |
+| **Print buffer** | Optional: new jobs wait a few seconds before printing, so accidental ones can still be deleted; likely duplicates are held and you are asked. |
+| **Print guard** | Optional: feeds the printer a few pages at a time, so jobs stay visible in the queue until they are printed and can be cancelled mid-job. |
 
 Tested on macOS 27 (Apple Silicon) with an MFC-9970CDW. Other Brother models that use the same
 scan protocol may work with small changes – reports welcome.
@@ -39,10 +41,15 @@ printer/install-printer.sh BRNxxxxxxxxxxxx.local
 
 # Optional, on a Mac that is usually running: let iPhone/iPad print through it
 printer/install-airprint.sh
+
+# Optional: cancel accidental or duplicate jobs (see "Cancelling print jobs" below)
+printer/install-printbuffer.sh            # jobs wait 20 s, duplicates are held
+printer/install-printguard.sh BRNxxxxxxxxxxxx.local   # jobs stay cancellable until printed
 ```
 
 On first start macOS asks whether "MFC Scan Bridge" may find devices on the local network –
 allow it. Uninstall: `brscan/uninstall.sh`, `printer/install-airprint.sh --entfernen`,
+`printer/install-printbuffer.sh --entfernen`, `printer/install-printguard.sh --entfernen`,
 `lpadmin -x MFC9970CDW_native`.
 
 ## Usage
@@ -77,12 +84,31 @@ which the printer renders as a bluish CMY mix instead of true black. The default
 to device colours (black and grey from the black toner only); `Calibrated` restores the macOS
 behaviour.
 
+## Cancelling print jobs
+
+The MFC-9970CDW has 256 MB of memory and swallows a normal job within seconds. For macOS the job is
+then finished, so it cannot be cancelled any more, and the printer itself offers no remote cancel.
+
+- **Print buffer** (`install-printbuffer.sh [seconds]`): the queue accepts new jobs on hold
+  (`job-hold-until-default=indefinite`) and a LaunchAgent releases them after 20 s, with a
+  notification. A job with the same name and size within 10 minutes is treated as a duplicate: it
+  stays on hold and a dialog offers "Löschen" (delete) or "Trotzdem drucken" (print anyway). Jobs
+  from the print dialog send `job-hold-until=no-hold` and bypass the buffer; the print guard covers
+  them. If the agent is not running, jobs stay on hold. Log: `~/Library/Logs/mfc9970-printbuffer.log`.
+- **Print guard** (`install-printguard.sh HOST [seconds]`): the queue prints to a small Python
+  service on `127.0.0.1:9109`, which waits until the job is 20 s old, then sends the PostScript
+  page by page, at most 4 pages ahead of the printer's page counter (read via SNMP). Deleting the job
+  in the print window stops the transfer; up to 4 pages already sent still come out. The job stays
+  in the queue until the printer has finished. The print data is not changed. Needs SNMP (on by
+  default on the device). Log: `~/Library/Logs/mfc9970-printguard.log`.
+
 ## Known limitations
 
 - If paper is in the document feeder, the device always scans from there – even if "Flatbed" is
   selected.
 - Feeder scans are stretched vertically by about 1.4 % and lose the last few millimetres.
 - PPD files are deprecated in CUPS; if Apple removes support, printing has to move into the bridge.
+- The print guard assumes one queue and one printer; it was tested with the MFC-9970CDW only.
 - In power-saving mode the device does not answer feeder status queries. If scanning stops working
   entirely (greeting `+OK 200`, but no reply to commands), switching the printer off and on helps.
 - The user interface texts and code comments are mostly German (translations welcome).
